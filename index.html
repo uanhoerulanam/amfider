@@ -20,6 +20,9 @@
   .card{border:1px solid #2c3860;background:#111830cc;border-radius:20px;padding:16px;margin-top:16px;overflow-wrap:anywhere;animation:up .4s both}
   #wait{text-align:center;margin-top:20px}
   #wait[hidden]{display:none}
+  #wait canvas[hidden]{display:none}
+  #wait canvas{width:230px;max-width:80%;animation:bob 1.4s ease-in-out infinite}
+  #wait svg[hidden]{display:none}
   #wait svg{width:170px;animation:bob 1.4s ease-in-out infinite}
   .eye{transform-box:fill-box;transform-origin:center;animation:blink 3s infinite}
   .star{animation:twinkle 1.2s ease-in-out infinite alternate}
@@ -43,6 +46,7 @@
     <button class="btn" id="b">✨ Cari preset</button>
   </form>
   <div id="wait" hidden>
+    <canvas id="chara" hidden></canvas>
     <svg viewBox="0 0 160 160" aria-hidden="true">
       <path d="M30 82C22 30 55 14 80 14s60 18 50 70l8 44-24-16H46l-24 16z" fill="#8f7bff"/>
       <path d="M52 160c2-30 12-40 28-40s26 10 28 40z" fill="#35d6f5"/>
@@ -69,6 +73,34 @@ function add(parent, tag, text, cls) {
   parent.appendChild(el);
   return el;
 }
+// Pakai loader.jpg (latar hijau) saat menunggu; kalau tidak ada, tetap pakai gambar bawaan
+const img = new Image();
+img.onload = () => {
+  const c = $('chara');
+  c.width = img.width;
+  c.height = img.height;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const frame = ctx.getImageData(0, 0, c.width, c.height);
+  const d = frame.data;
+  let top = c.height, bottom = 0, left = c.width, right = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 1] > 150 && d[i + 1] > d[i] * 1.4 && d[i + 1] > d[i + 2] * 1.4) {
+      d[i + 3] = 0;
+      continue;
+    }
+    const x = (i / 4) % c.width, y = Math.floor(i / 4 / c.width);
+    top = Math.min(top, y); bottom = Math.max(bottom, y);
+    left = Math.min(left, x); right = Math.max(right, x);
+  }
+  if (right < left) return;
+  c.width = right - left + 1;
+  c.height = bottom - top + 1;
+  ctx.putImageData(frame, -left, -top);
+  c.hidden = false;
+  document.querySelector('#wait svg').setAttribute('hidden', '');
+};
+img.src = '/loader.jpg';
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('b').disabled = true;
