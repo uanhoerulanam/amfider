@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cari Preset Alight Motion</title>
+<style>
+  body{margin:0;background:#090d18;color:#f1f5ff;font-family:system-ui,sans-serif}
+  main{max-width:480px;margin:0 auto;padding:24px 16px}
+  h1{font-size:24px}
+  p,small{color:#9aa6bd}
+  input,button,.btn{box-sizing:border-box;width:100%;padding:14px;border-radius:14px;font:inherit;margin-top:10px}
+  input{background:#101626;border:1px solid #26304a;color:inherit}
+  button,.btn{border:0;background:linear-gradient(90deg,#35d6f5,#2a7dff);color:#07101f;font-weight:700}
+  .btn{display:block;text-align:center;text-decoration:none}
+  .card{border:1px solid #26304a;border-radius:16px;padding:14px;margin-top:14px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cari Preset Alight Motion</h1>
+  <p>Tempel link video TikTok, lalu tekan Cari.</p>
+  <form id="f">
+    <input id="u" placeholder="https://vt.tiktok.com/..." required>
+    <button id="b">Cari preset</button>
+  </form>
+  <p id="s" role="status"></p>
+  <div id="r"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text || '';
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('b').disabled = true;
+  $('r').textContent = '';
+  $('s').textContent = 'Mencari, bisa makan waktu sampai 45 detik…';
+  try {
+    const res = await fetch('/api/preset?url=' + encodeURIComponent($('u').value.trim()));
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    const list = data.preset_links || [];
+    $('s').textContent = (list.length ? list.length + ' preset ditemukan.' : 'Preset tidak ditemukan.')
+      + (data.partial ? ' Sebagian data gagal dibaca, coba lagi.' : '');
+    for (const p of list) {
+      if (!/^https?:\/\//i.test(p.url)) continue;
+      const card = add($('r'), 'div', '', 'card');
+      add(card, 'strong', 'Preset ' + p.type);
+      add(card, 'p', p.url);
+      add(card, 'small', 'Sumber: ' + (p.source_label || '-'));
+      const a = add(card, 'a', 'Buka link', 'btn');
+      a.href = p.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+  } catch (err) {
+    $('s').textContent = err.message || 'Gagal. Coba lagi.';
+  }
+  $('b').disabled = false;
+});
+</script>
+</body>
+</html>
