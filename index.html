@@ -29,6 +29,19 @@
   @keyframes bob{50%{transform:translateY(-10px)}}
   @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  /* Gaya disamakan dengan anxero.my.id */
+  body{background:#080d16;color:#f5f8fc;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{padding:18px 14px}
+  h1{background:none;color:#f5f8fc;font-size:24px;text-align:left}
+  p,small{color:#a8b5c5}
+  .center{text-align:left}
+  input{border-radius:15px;background:#111a27;border-color:#29394d}
+  input:focus{border-color:#2878ed;box-shadow:0 0 0 3px #2878ed44}
+  .btn{border-radius:12px;background:#2878ed;color:#fff;box-shadow:none;animation:none}
+  .ghost{background:#172438;border:1px solid #34465d}
+  .card{border-radius:15px;background:#111a27;border-color:#29394d}
+  .bar{background:#152235}
+  .bar::after{background:#2878ed}
 </style>
 </head>
 <body>
@@ -37,7 +50,7 @@
   <p class="center">Tempel link video TikTok, lalu tekan Cari.</p>
   <form id="f">
     <input id="u" placeholder="https://vt.tiktok.com/..." required>
-    <button class="btn" id="b">✨ Cari preset</button>
+    <button class="btn" id="b">Cari preset</button>
   </form>
   <div id="wait" hidden>
     <video id="chara" muted loop playsinline preload="auto" hidden></video>
@@ -48,6 +61,7 @@
   <div id="r"></div>
 </main>
 <script>
+if (window.self !== window.top) document.querySelector('h1').hidden = true;
 const $ = (id) => document.getElementById(id);
 function add(parent, tag, text, cls) {
   const el = document.createElement(tag);
@@ -74,7 +88,7 @@ $('f').addEventListener('submit', async (e) => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     const list = data.preset_links || [];
-    $('s').textContent = (list.length ? '🎉 ' + list.length + ' preset ditemukan.' : 'Preset tidak ditemukan.')
+    $('s').textContent = (list.length ? '' + list.length + ' preset ditemukan.' : 'Preset tidak ditemukan.')
       + (data.partial ? ' Sebagian data gagal dibaca, coba lagi.' : '');
     for (const p of list) {
       if (!/^https?:\/\//i.test(p.url)) continue;
@@ -82,13 +96,13 @@ $('f').addEventListener('submit', async (e) => {
       add(card, 'strong', 'Preset ' + p.type);
       add(card, 'p', p.url);
       add(card, 'small', 'Sumber: ' + (p.source_label || '-'));
-      const a = add(card, 'a', '🚀 Buka link', 'btn');
+      const a = add(card, 'a', 'Buka link', 'btn');
       a.href = p.url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      const c = add(card, 'button', '📋 Salin link', 'btn ghost');
+      const c = add(card, 'button', 'Salin link', 'btn ghost');
       c.onclick = () => navigator.clipboard.writeText(p.url)
-        .then(() => { c.textContent = '✅ Tersalin'; })
+        .then(() => { c.textContent = 'Tersalin'; })
         .catch(() => { c.textContent = 'Gagal menyalin'; });
     }
   } catch (err) {
